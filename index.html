@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Love Quiz 💖</title>
+
+<style>
+*{box-sizing:border-box;}
+
+body{
+    margin:0;
+    font-family: Arial;
+    background:linear-gradient(135deg,#ffe4ec,#ffd6e7);
+    overflow:hidden;
+}
+
+/* ❄️ snow */
+#snow{
+    position:fixed;
+    width:100%;
+    height:100%;
+    pointer-events:none;
+    z-index:0;
+}
+.snowflake{
+    position:absolute;
+    top:-10px;
+    color:white;
+    opacity:0.8;
+    animation:fall linear;
+}
+
+/* 💖 heart */
+.heart{
+    position:absolute;
+    top:-10px;
+    pointer-events:none;
+    animation:fall linear;
+}
+
+/* animation */
+@keyframes fall{
+    to{
+        transform:translateY(100vh) translateX(20px);
+        opacity:0;
+    }
+}
+
+/* intro */
+#intro{
+    position:fixed;
+    width:100%;
+    height:100%;
+    background:black;
+    color:white;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    flex-direction:column;
+    z-index:10;
+}
+
+/* game */
+.container{
+    height:100vh;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+}
+.wrap{
+    display:none;
+    flex-direction:column;
+    align-items:center;
+    gap:20px;
+}
+
+/* avatar */
+.character{
+    padding:15px;
+    border-radius:50%;
+    background:radial-gradient(circle, rgba(255,158,203,0.25), transparent 70%);
+}
+
+.avatar{
+    width:120px;
+    height:120px;
+    object-fit:cover;
+    border-radius:50%;
+    border:3px solid #ff4d88;
+    box-shadow:0 0 20px #ff4d88,0 0 40px #ff9ecb;
+    animation: float 3s ease-in-out infinite, glow 2s infinite alternate;
+}
+
+/* card */
+.card{
+    background:white;
+    padding:20px;
+    border-radius:20px;
+    max-width:400px;
+    width:90%;
+    text-align:center;
+}
+
+/* buttons */
+button{
+    width:100%;
+    padding:12px;
+    margin:6px 0;
+    border:none;
+    border-radius:10px;
+}
+button:active{
+    transform:scale(0.95);
+    background:#ffd6e7;
+}
+
+/* letter */
+#letter{
+    display:none;
+    position:fixed;
+    width:100%;
+    height:100%;
+    background:black;
+    color:white;
+    justify-content:center;
+    align-items:center;
+    flex-direction:column;
+}
+
+/* envelope */
+.envelope{
+    width:200px;
+    height:120px;
+    background:white;
+    border-radius:10px;
+    cursor:pointer;
+    transition:0.5s;
+}
+.envelope.open{
+    transform:scale(1.2);
+}
+
+/* text */
+.msg{
+    display:none;
+    margin-top:20px;
+    font-size:22px;
+}
+
+/* animation */
+@keyframes float{
+    50%{ transform:translateY(-10px);}
+}
+@keyframes glow{
+    from{ filter:brightness(1);}
+    to{ filter:brightness(1.2);}
+}
+</style>
+</head>
+
+<body>
+
+<div id="snow"></div>
+
+<!-- INTRO -->
+<div id="intro">
+    <h1>💖 Love Quiz 💖</h1>
+    <button onclick="start()">Bắt đầu</button>
+</div>
+
+<!-- GAME -->
+<div class="container">
+<div class="wrap" id="game">
+
+<div class="character">
+<img src="https://lh3.googleusercontent.com/d/1t_v8QPXl1OitZ6Gm67lSv3_72fWiFO5l" class="avatar">
+</div>
+
+<div class="card">
+<h2 id="q"></h2>
+<div id="ans"></div>
+</div>
+
+</div>
+</div>
+
+<!-- LETTER -->
+<div id="letter">
+<div class="envelope" onclick="openLetter()"></div>
+<div class="msg" id="msg">💖 vk anh bá nhất tgioi !!! 💖</div>
+</div>
+
+<script>
+
+// sound
+const click = new Audio("https://www.soundjay.com/buttons/sounds/button-16.mp3");
+
+// music
+let bg = new Audio("https://cdn.pixabay.com/download/audio/2022/03/15/audio_5a4c0a89c1.mp3");
+bg.loop=true;
+
+// data
+const quiz=[
+{q:"Họ thích làm gì lúc rảnh?",a:["Nghe nhạc","Chơi game","Xem phim","Lướt mạng"]},
+{q:"Gu nhạc của họ?",a:["Ballad","Rap","Lofi","EDM"]},
+{q:"Họ thích gì?",a:["Mèo","Chó","Cả hai"]},
+{q:"Họ thích đi đâu?",a:["Ở nhà","Cafe","Du lịch"]},
+{q:"Gu ăn uống?",a:["Ngọt","Mặn","Ăn vặt"]}
+];
+
+let i=0;
+
+function start(){
+    document.getElementById("intro").style.display="none";
+    document.getElementById("game").style.display="flex";
+    bg.play().catch(()=>{});
+    load();
+}
+
+function load(){
+    if(i>=quiz.length){
+        document.getElementById("game").style.display="none";
+        document.getElementById("letter").style.display="flex";
+        heartEffect();
+        return;
+    }
+
+    let q=quiz[i];
+    document.getElementById("q").innerText=q.q;
+
+    let box=document.getElementById("ans");
+    box.innerHTML="";
+
+    q.a.forEach(x=>{
+        let b=document.createElement("button");
+        b.innerText=x;
+
+        b.onclick=()=>{
+            click.currentTime=0;
+            click.play();
+
+            setTimeout(()=>{
+                i++;
+                load();
+            },150);
+        };
+
+        box.appendChild(b);
+    });
+}
+
+function openLetter(){
+    document.querySelector(".envelope").classList.add("open");
+
+    setTimeout(()=>{
+        document.getElementById("msg").style.display="block";
+        bg.pause();
+    },400);
+}
+
+// snow
+setInterval(()=>{
+    let s=document.createElement("div");
+    s.className="snowflake";
+    s.innerText="❄";
+
+    s.style.left=Math.random()*100+"%";
+    s.style.animationDuration=(4+Math.random()*4)+"s";
+
+    document.body.appendChild(s);
+    setTimeout(()=>s.remove(),8000);
+},300);
+
+// heart
+function heartEffect(){
+    setInterval(()=>{
+        let h=document.createElement("div");
+        h.className="heart";
+        h.innerText="💖";
+
+        h.style.left=Math.random()*100+"%";
+        h.style.animationDuration=(4+Math.random()*3)+"s";
+
+        document.body.appendChild(h);
+        setTimeout(()=>h.remove(),6000);
+    },500);
+}
+
+</script>
+
+</body>
+  </html>
